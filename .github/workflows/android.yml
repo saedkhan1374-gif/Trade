@@ -16,6 +16,21 @@ jobs:
       - run: node scripts/fetch-fonts.mjs
       - run: npx cap add android
       - run: npx cap sync android
+      - name: App icon
+        run: |
+          R=android/app/src/main/res
+          mkdir -p $R/drawable $R/mipmap-anydpi-v26
+          cat > $R/drawable/tl_fg.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108"><path android:fillColor="#f0545b" android:pathData="M33,50h2v30h-2z M29,56h10v18h-10z"/><path android:fillColor="#8b7dff" android:pathData="M53,37h2v35h-2z M49,44h10v22h-10z"/><path android:fillColor="#34c77b" android:pathData="M73,26h2v37h-2z M69,32h10v24h-10z"/></vector>
+          EOF
+          cat > $R/drawable/tl_bg.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#16161f"/></shape>
+          EOF
+          for n in ic_launcher ic_launcher_round; do
+          cat > $R/mipmap-anydpi-v26/$n.xml <<'EOF'
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/tl_bg"/><foreground android:drawable="@drawable/tl_fg"/></adaptive-icon>
+          EOF
+          done
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
