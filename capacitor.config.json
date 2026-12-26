@@ -1,0 +1,7 @@
+{
+  "appId": "com.tradeland.academy",
+  "appName": "آکادمی ترید",
+  "webDir": "www",
+  "backgroundColor": "#0e0e13",
+  "android": { "allowMixedContent": false }
+}
