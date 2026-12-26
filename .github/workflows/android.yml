@@ -31,6 +31,18 @@ jobs:
           <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/tl_bg"/><foreground android:drawable="@drawable/tl_fg"/></adaptive-icon>
           EOF
           done
+      - name: Signing key
+        env:
+          KS: ${{ secrets.SIGNING_KEY }}
+        run: |
+          test -n "$KS" || { echo "SIGNING_KEY secret is missing"; exit 1; }
+          echo "$KS" | tr -d '[:space:]' | base64 -d > android/tl.keystore
+          cat >> android/app/build.gradle <<'EOF'
+          android { signingConfigs { debug {
+            storeFile file("${rootDir}/tl.keystore"); storeType "pkcs12"
+            storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android"
+          } } }
+          EOF
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
